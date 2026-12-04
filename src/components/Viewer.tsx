@@ -1,14 +1,13 @@
 import { ChevronLeft, ChevronRight, Heart, MapPin, Pencil, Play, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { categories } from '../data/demo'
-import { useMediaUrl } from '../media/localMedia'
+import { useMediaResource } from '../media/useMediaResource'
 import { formatDate, safeLink, type Album, type Media, type Memory } from '../models'
 import { Dialog } from './Dialog'
 import { FullMedia } from './MediaPreview'
 
 function Thumbnail({ item, selected, onSelect }: { item: Media; selected: boolean; onSelect: () => void }) {
-  const url = useMediaUrl(item, true)
-  const image = item.kind === 'image' ? url : item.thumbnail
+  const image = useMediaResource(item, 'thumbnail')?.src
   return <button type="button" onClick={onSelect} aria-pressed={selected} aria-label={`Ver ${item.alt ?? item.name}`}>
     {image ? <img src={image} alt="" loading="lazy" /> : <Play size={19} />}
     {item.kind === 'video' && image && <Play size={13} className="thumbnail-play" />}

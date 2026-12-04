@@ -1,6 +1,9 @@
 name: Publicar en GitHub Pages
 
 on:
+  push:
+    branches: [main]
+    paths: ['public/media/**']
   workflow_dispatch:
 
 permissions:
@@ -27,6 +30,8 @@ jobs:
 
   deploy:
     needs: build
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -37,3 +42,20 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      VALE_SITE_URL: ${{ needs.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Preparar el navegador de prueba
+        run: |
+          npm install --prefix "$RUNNER_TEMP/vale-preview" --no-audit --no-fund --no-package-lock playwright@1.62.1
+          "$RUNNER_TEMP/vale-preview/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verificar las fotos publicadas en escritorio y móvil
+        run: NODE_PATH="$RUNNER_TEMP/vale-preview/node_modules" node scripts/check-pages-media.cjs "$VALE_SITE_URL"

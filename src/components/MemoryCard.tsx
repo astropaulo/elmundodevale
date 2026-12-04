@@ -1,13 +1,12 @@
 import { BookOpen, Heart, MapPin, Play } from 'lucide-react'
 import { categories } from '../data/demo'
-import { useMediaUrl } from '../media/localMedia'
+import { useMediaResource } from '../media/useMediaResource'
 import { formatDate, type Media, type Memory } from '../models'
 
 export function MediaCover({ media, fallback, className = '' }: { media?: Media; fallback: string; className?: string }) {
-  const url = useMediaUrl(media, true)
+  const thumbnail = useMediaResource(media, 'thumbnail')?.src
   return <div className={`media-cover ${className} ${!media ? 'media-text' : ''}`}>
-    {media?.kind === 'image' && url && <img src={url} alt={media.alt ?? fallback} loading="lazy" decoding="async" />}
-    {media?.kind === 'video' && media.thumbnail && <img src={media.thumbnail} alt="" loading="lazy" decoding="async" />}
+    {thumbnail && <img src={thumbnail} alt={media?.kind === 'image' ? media.alt ?? fallback : ''} loading="lazy" decoding="async" />}
     {media?.kind === 'video' && <span className="cover-play"><Play size={22} aria-label="Vídeo" /></span>}
     {!media && <BookOpen size={46} strokeWidth={1.1} aria-hidden="true" />}
   </div>

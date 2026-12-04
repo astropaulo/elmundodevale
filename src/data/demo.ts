@@ -1,5 +1,6 @@
 import { demoVideo, photo } from '../media/assets'
 import type { CategoryId, Journal, Memory, Place } from '../models'
+import { photoAlbum, photoExamples } from './photoExamples'
 
 export const places: Record<string, Place> = {
   maitencillo: { name: 'Maitencillo', latitude: -32.65, longitude: -71.44 },
@@ -57,13 +58,17 @@ const examples: Omit<Memory, 'example' | 'visibility' | 'favorite'>[] = [
 ]
 
 export const demoJournal: Journal = {
-  memories: examples.map(memory => ({
-    ...memory, example: true, visibility: 'public', favorite: ['mar-dorado', 'primer-corazon', 'dos-alas'].includes(memory.id),
-  })),
+  memories: [
+    ...examples.map<Memory>(memory => ({
+      ...memory, example: true, visibility: 'public', favorite: ['mar-dorado', 'primer-corazon', 'dos-alas'].includes(memory.id),
+    })),
+    ...photoExamples,
+  ],
   albums: [
     { id: 'pacifico', title: 'Postales del Pacífico' },
     { id: 'desierto', title: 'Un viaje al desierto' },
     { id: 'cumbres', title: 'Entre cumbres' },
     { id: 'recortes', title: 'Notas al margen' },
+    ...(photoExamples.length ? [photoAlbum] : []),
   ],
 }

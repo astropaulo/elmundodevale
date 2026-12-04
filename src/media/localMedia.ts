@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
 import { newId, type Media } from '../models'
+import type { MediaProvider } from './provider'
 
 const imageTypes = /\.(avif|bmp|gif|heic|heif|jpe?g|png|webp)$/i
 const videoTypes = /\.(m4v|mov|mp4|ogv|webm)$/i
 
-export async function importMedia(file: File): Promise<Media> {
+async function importMedia(file: File): Promise<Media> {
   const isImage = file.type.startsWith('image/') || imageTypes.test(file.name)
   const isVideo = file.type.startsWith('video/') || videoTypes.test(file.name)
   if (!isImage && !isVideo) throw new Error(`«${file.name}» no tiene un formato de imagen o vídeo compatible.`)
@@ -37,15 +37,17 @@ async function optimizePhoto(file: File) {
   }
 }
 
-export function useMediaUrl(media?: Media, thumbnail = false) {
-  const blob = media?.blob
-  const [local, setLocal] = useState<{ blob: Blob; url: string }>()
-  useEffect(() => {
-    if (!blob) return
-    const url = URL.createObjectURL(blob)
-    setLocal({ blob, url })
-    return () => URL.revokeObjectURL(url)
-  }, [blob])
-  if (blob) return local?.blob === blob ? local?.url : undefined
-  return (thumbnail && media?.thumbnail) || media?.url
+export const localMediaProvider: MediaProvider = {
+  importFile: importMedia,
+  resolve(media, view) {
+    if (media.kind === 'video' && view === 'thumbnail') return { src: media.thumbnail }
+    if (media.blob) {
+      const src = URL.createObjectURL(media.blob)
+      return { src, poster: media.thumbnail, release: () => URL.revokeObjectURL(src) }
+    }
+    return {
+      src: view === 'thumbnail' ? media.thumbnail ?? media.url : media.url,
+      poster: media.kind === 'video' ? media.thumbnail : undefined,
+    }
+  },
 }

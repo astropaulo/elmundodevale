@@ -1,15 +1,46 @@
 import { demoJournal } from '../data/demo'
+import { photoAlbum, photoExamples } from '../data/photoExamples'
+import { isAvailableMedia } from '../media/assets'
 import type { Album, Memory } from '../models'
 import type { JournalRepository } from './repository'
 
 const stores = ['memories', 'albums']
 let connection: Promise<IDBDatabase> | undefined
 
+function upgradeDemoPhotos(transaction: IDBTransaction) {
+  const memories = transaction.objectStore('memories')
+  const request: IDBRequest<Memory[]> = memories.getAll()
+  if (photoExamples.length) {
+    transaction.objectStore('albums').add(photoAlbum)
+    photoExamples.forEach(memory => memories.add(memory))
+  }
+  const examples = new Map(demoJournal.memories.map(memory => [memory.id, memory]))
+  request.onsuccess = () => {
+    const stored = request.result
+    const hadBundledPhotos = stored.some(memory => memory.example && memory.media.some(item =>
+      item.kind === 'image' && !item.blob && item.url,
+    ))
+    if (hadBundledPhotos) return
+    for (const memory of stored) {
+      const example = examples.get(memory.id)
+      if (!example || !memory.example || memory.media.length || !example.media.length) continue
+      if (memory.title !== example.title || memory.description !== example.description
+        || memory.date !== example.date || memory.category !== example.category) continue
+      memories.put({ ...memory, media: example.media })
+    }
+  }
+}
+
 function openDatabase() {
   if (!connection) {
     connection = new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('el-mundo-de-vale', 1)
-      request.onupgradeneeded = () => {
+      const request = indexedDB.open('el-mundo-de-vale', 2)
+      request.onupgradeneeded = event => {
+        if (event.oldVersion === 1) {
+          upgradeDemoPhotos(request.transaction!)
+          return
+        }
+        if (event.oldVersion !== 0) return
         const memories = request.result.createObjectStore('memories', { keyPath: 'id' })
         const albums = request.result.createObjectStore('albums', { keyPath: 'id' })
         demoJournal.memories.forEach(memory => memories.add(memory))
@@ -68,7 +99,14 @@ export const journalRepository: JournalRepository = {
       requestResult<Memory[]>(tx.objectStore('memories').getAll()),
       requestResult<Album[]>(tx.objectStore('albums').getAll()),
     ])
-    return { memories: memories.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'es')), albums }
+    return {
+      memories: memories
+        .map(memory => memory.example && !memory.media.every(isAvailableMedia)
+          ? { ...memory, media: memory.media.filter(isAvailableMedia) }
+          : memory)
+        .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'es')),
+      albums,
+    }
   },
   save(memory, album) {
     return write(tx => {

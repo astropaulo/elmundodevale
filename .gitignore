@@ -4,4 +4,5 @@ dist/
 .DS_Store
 .env
 .env.*
-/public/media/
+/public/media/*
+!/public/media/*.webp

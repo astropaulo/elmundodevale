@@ -1,7 +1,7 @@
 import { Camera, MapPin, Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { categories, places } from '../data/demo'
-import { importMedia } from '../media/localMedia'
+import { mediaProvider } from '../media/provider'
 import { curiosityKinds, formatDate, localDate, newId, normalize, safeLink, type Album, type CategoryId, type CuriosityKind, type Media, type Memory, type Visibility } from '../models'
 import { Dialog } from './Dialog'
 import { EditorMedia } from './EditorMedia'
@@ -55,7 +55,7 @@ export function Editor({ existing, category: defaultCategory, albumId, albums, o
     // Decode one image at a time to avoid keeping several large originals in memory.
     for (const file of Array.from(files)) {
       try {
-        accepted.push(await importMedia(file))
+        accepted.push(await mediaProvider.importFile(file))
       } catch (cause) {
         rejected.push(cause instanceof Error ? cause.message : 'No se pudo importar un archivo.')
       }
