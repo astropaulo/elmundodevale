@@ -1,0 +1,12 @@
+Vale Manuscrita Italic
+Archivo distribuido vale-manuscrita.woff2
+
+Versión renombrada y reducida a los caracteres del sitio, a partir de
+TeX Gyre Chorus Medium Italic. Cambios para El mundo de Vale en 2026.
+TeX Gyre Chorus y sus extensiones son obra de Bogusław Jackowski y
+Janusz M. Nowacki, con copyright 2006 y 2009 a nombre de los grupos de
+usuarios de TeX. La tipografía original parte de URW Chancery L.
+
+Original disponible en https://ctan.org/pkg/tex-gyre-chorus
+Licencia GUST https://mirrors.ibiblio.org/pub/mirrors/CTAN/fonts/tex-gyre/doc/GUST-FONT-LICENSE.txt
+El archivo se distribuye bajo la LPPL 1.3c o posterior.

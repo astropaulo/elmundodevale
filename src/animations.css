@@ -1,0 +1,26 @@
+@keyframes fly-together {
+  0%, 100% { transform: translate(-18px,5px) rotate(-6deg); }
+  50% { transform: translate(49px,-11px) rotate(1deg); }
+}
+@keyframes ripple {
+  0%, 100% { transform: translate(-15px,2px); }
+  50% { transform: translate(21px,-2px); }
+}
+@keyframes open-page {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.flying-birds, .universe-birds { animation: fly-together 14s ease-in-out infinite; }
+.wave-line { animation: ripple 11s ease-in-out infinite; }
+.wave-line.second { animation-duration: 15s; animation-delay: -3s; }
+.dialog[open], .dropdown, .heart-note { animation: open-page .21s ease-out both; }
+@keyframes open-editor { from { opacity: 0; } to { opacity: 1; } }
+.editor-dialog[open] { animation-name: open-editor; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
